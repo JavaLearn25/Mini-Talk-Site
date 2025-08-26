@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniTalk - Platform Diskusi Profesional</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/emoji-picker-element@1.12.0/dist/emoji-picker-element.css">
+    <style>
+        /* Variabel CSS untuk tema konsisten */
+        :root {
+            --primary-bg: #36393f;
+            --secondary-bg: #2f3136;
+            --tertiary-bg: #202225;
+            --primary-text: #ffffff;
+            --secondary-text: #b9bbbe;
+            --accent-color: #5865f2;
+            --accent-hover: #4752c4;
+            --success-color: #3ba55d;
+            --danger-color: #ed4245;
+            --online-status: #3ba55d;
+            --idle-status: #faa81a;
+            --dnd-status: #ed4245;
+            --offline-status: #747f8d;
+            --channel-hover: #3c3f45;
+            --message-hover: #32353b;
+            --input-bg: #40444b;
+            --border-radius: 8px;
+            --transition: all 0.2s ease;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Tema terang */
+        .light-theme {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f2f3f5;
+            --tertiary-bg: #e3e5e8;
+            --primary-text: #060607;
+            --secondary-text: #4f5660;
+            --accent-color: #5865f2;
+            --accent-hover: #4752c4;
+            --success-color: #3ba55d;
+            --danger-color: #ed4245;
+            --online-status: #3ba55d;
+            --idle-status: #faa81a;
+            --dnd-status: #ed4245;
+            --offline-status: #747f8d;
+            --channel-hover: #d4d7dc;
+            --message-hover: #f2f3f5;
+            --input-bg: #e3e5e8;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Reset dan base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--primary-text);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Layout utama */
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #5865f2 0%, #7289da 100%);
+        }
+
+        .login-box {
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+            padding: 32px;
+            width: 480px;
+            max-width: 90vw;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .login-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: var(--secondary-text);
+            font-size: 16px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            color: var(--secondary-text);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .form-input {
+            padding: 10px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--tertiary-bg);
+            border-radius: 3px;
+            color: var(--primary-text);
+            font-size: 16px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .login-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 3px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--secondary-text);
+            border: 1px solid var(--secondary-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--channel-hover);
+            color: var(--primary-text);
+        }
+
+        .form-footer {
+            margin-top: 16px;
+            text-align: center;
+            color: var(--secondary-text);
+            font-size: 14px;
+        }
+
+        .form-footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Sidebar server */
+        .servers-sidebar {
+            width: 72px;
+            background-color: var(--tertiary-bg);
+            padding: 12px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .server-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--secondary-bg);
+            border-radius: 50%;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+
+        .server-icon:hover {
+            background-color: var(--accent-color);
+            border-radius: 16px;
+        }
+
+        .server-icon.active {
+            background-color: var(--accent-color);
+            border-radius: 16px;
+        }
+
+        .server-icon .notification-badge {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--tertiary-bg);
+        }
+
+        .server-divider {
+            width: 32px;
+            height: 2px;
+            background-color: var(--channel-hover);
+            margin: 8px 0;
+        }
+
+        /* Sidebar channel */
+        .channels-sidebar {
+            width: 240px;
+            background-color: var(--secondary-bg);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            z-index: 9;
+        }
+
+        .server-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--tertiary-bg);
+            color: var(--primary-text);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background-color: var(--channel-hover);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .username {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-status {
+            font-size: 12px;
+            color: var(--secondary-text);
+        }
+
+        .server-header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-icon {
+            cursor: pointer;
+            color: var(--secondary-text);
+            transition: var(--transition);
+        }
+
+        .header-icon:hover {
+            color: var(--primary-text);
+        }
+
+        .channels-list {
+            padding: 8px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .search-container {
+            padding: 8px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            background-color: var(--input-bg);
+            border: none;
+            border-radius: 4px;
+            color: var(--primary-text);
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: 1px solid var(--accent-color);
+        }
+
+        .channel-category {
+            color: var(--secondary-text);
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 16px;
+            margin-bottom: 4px;
+            padding: 0 8px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .channel-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: var(--border-radius);
+            color: var(--secondary-text);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 2px;
+            position: relative;
+        }
+
+        .channel-item:hover {
+            background-color: var(--channel-hover);
+            color: var(--primary-text);
+        }
+
+        .channel-item.active {
+            background-color: var(--channel-hover);
+            color: var(--primary-text);
+        }
+
+        .channel-item .notification-dot {
+            position: absolute;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-text);
+            border-radius: 50%;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .channel-item.unread .notification-dot {
+            opacity: 1;
+        }
+
+        .channel-icon {
+            margin-right: 6px;
+            font-size: 14px;
+            width: 16px;
+            text-align: center;
+        }
+
+        /* Area chat utama */
+        .chat-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--tertiary-bg);
+            display: flex;
+            align-items: center;
+            box-shadow: var(--shadow);
+            z-index: 5;
+        }
+
+        .channel-name {
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        .channel-topic {
+            margin-left: 16px;
+            color: var(--secondary-text);
+            font-size: 14px;
+        }
+
+        .chat-header-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 16px;
+        }
+
+        .messages-container {
+            flex-grow: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--primary-bg);
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .message-group {
+            margin-bottom: 24px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 4px;
+            padding: 8px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .message:hover {
+            background-color: var(--message-hover);
+        }
+
+        .message:hover .message-actions {
+            opacity: 1;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            margin-right: 16px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .message-content {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }
+
+        .username {
+            font-weight: bold;
+            margin-right: 8px;
+            color: var(--primary-text);
+        }
+
+        .timestamp {
+            color: var(--secondary-text);
+            font-size: 12px;
+        }
+
+        .message-text {
+            color: var(--primary-text);
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message-text a {
+            color: #00a8fc;
+            text-decoration: none;
+        }
+
+        .message-text a:hover {
+            text-decoration: underline;
+        }
+
+        .message-text .mention {
+            background-color: rgba(88, 101, 242, 0.3);
+            color: var(--accent-color);
+            padding: 0 4px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        .reply-container {
+            background-color: var(--tertiary-bg);
+            border-left: 4px solid var(--accent-color);
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+
+        .reply-author {
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--accent-color);
+        }
+
+        .reply-content {
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+
+        .reactions {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            gap: 4px;
+        }
+
+        .reaction {
+            display: flex;
+            align-items: center;
+            background-color: var(--tertiary-bg);
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .reaction:hover {
+            background-color: var(--channel-hover);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .reaction.active {
+            background-color: rgba(88, 101, 242, 0.2);
+            border-color: var(--accent-color);
+        }
+
+        .message-actions {
+            position: absolute;
+            right: 8px;
+            top: -16px;
+            background-color: var(--secondary-bg);
+            border-radius: 4px;
+            padding: 4px;
+            display: flex;
+            opacity: 0;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .message-action {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--secondary-text);
+            transition: var(--transition);
+        }
+
+        .message-action:hover {
+            background-color: var(--channel-hover);
+            color: var(--primary-text);
+        }
+
+        .message-divider {
+            display: flex;
+            align-items: center;
+            margin: 16px 0;
+            color: var(--secondary-text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .message-divider::before,
+        .message-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background-color: var(--tertiary-bg);
+            margin: 0 16px;
+        }
+
+        /* Input area */
+        .input-container {
+            padding: 16px;
+            background-color: var(--secondary-bg);
+            position: relative;
+        }
+
+        .reply-preview {
+            background-color: var(--tertiary-bg);
+            border-left: 4px solid var(--accent-color);
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .reply-preview-content {
+            flex-grow: 1;
+        }
+
+        .reply-preview-author {
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--accent-color);
+        }
+
+        .reply-preview-text {
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+
+        .cancel-reply {
+            color: var(--secondary-text);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .cancel-reply:hover {
+            color: var(--primary-text);
+        }
+
+        .message-input-container {
+            background-color: var(--input-bg);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+
+        .input-field {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: var(--primary-text);
+            font-size: 16px;
+            padding: 0 12px;
+            outline: none;
+            resize: none;
+            min-height: 24px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .input-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .input-action {
+            color: var(--secondary-text);
+            margin-left: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .input-action:hover {
+            color: var(--primary-text);
+        }
+
+        .input-action.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Emoji Picker */
+        .emoji-picker-container {
+            position: absolute;
+            bottom: 80px;
+            right: 20px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .emoji-picker-container.active {
+            display: block;
+        }
+
+        /* Member list */
+        .members-sidebar {
+            width: 240px;
+            background-color: var(--secondary-bg);
+            padding: 16px;
+            overflow-y: auto;
+            transition: var(--transition);
+            border-left: 1px solid var(--tertiary-bg);
+        }
+
+        .members-header {
+            color: var(--secondary-text);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .member {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 4px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .member:hover {
+            background-color: var(--channel-hover);
+        }
+
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            margin-right: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+
+        .status-indicator {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--online-status);
+            bottom: 0;
+            right: 0;
+            border: 2px solid var(--secondary-bg);
+        }
+
+        .status-idle {
+            background-color: var(--idle-status);
+        }
+
+        .status-dnd {
+            background-color: var(--dnd-status);
+        }
+
+        .status-offline {
+            background-color: var(--offline-status);
+        }
+
+        .member-name {
+            font-size: 14px;
+            color: var(--primary-text);
+        }
+
+        .member-activity {
+            font-size: 12px;
+            color: var(--secondary-text);
+            margin-top: 2px;
+        }
+
+        /* Responsivitas */
+        @media (max-width: 1200px) {
+            .members-sidebar {
+                position: absolute;
+                right: 0;
+                top: 0;
+                height: 100%;
+                transform: translateX(100%);
+                z-index: 8;
+                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            }
+            
+            .members-sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .toggle-members {
+                display: flex !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .servers-sidebar {
+                position: absolute;
+                left: 0;
+                top: 0;
+                height: 100%;
+                transform: translateX(-100%);
+                z-index: 10;
+            }
+            
+            .servers-sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .channels-sidebar {
+                position: absolute;
+                left: 72px;
+                top: 0;
+                height: 100%;
+                transform: translateX(-100%);
+                z-index: 9;
+            }
+            
+            .channels-sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .toggle-servers, .toggle-channels {
+                display: flex !important;
+            }
+            
+            .channel-topic {
+                display: none;
+            }
+            
+            .user-info {
+                display: none;
+            }
+        }
+
+        /* Animasi */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .message {
+            animation: fadeIn 0.3s ease;
+        }
+
+        .channel-item {
+            animation: slideIn 0.2s ease;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--tertiary-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--channel-hover);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-text);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background-color: var(--secondary-bg);
+            border-radius: var(--border-radius);
+            width: 440px;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--tertiary-bg);
+            position: relative;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-weight: bold;
+            color: var(--primary-text);
+        }
+
+        .modal-close {
+            position: absolute;
+            right: 16px;
+            top: 16px;
+            cursor: pointer;
+            color: var(--secondary-text);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--primary-text);
+        }
+
+        .modal-body {
+            padding: 16px;
+        }
+
+        .modal-input {
+            margin-bottom: 16px;
+        }
+
+        .modal-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--secondary-text);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .modal-field {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--tertiary-bg);
+            border-radius: 3px;
+            color: var(--primary-text);
+            font-size: 16px;
+        }
+
+        .modal-field:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .modal-footer {
+            padding: 16px;
+            border-top: 1px solid var(--tertiary-bg);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* Toggle buttons untuk mobile */
+        .toggle-servers, .toggle-channels, .toggle-members {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary-bg);
+            color: var(--primary-text);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-right: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .toggle-servers:hover, .toggle-channels:hover, .toggle-members:hover {
+            background-color: var(--channel-hover);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--secondary-bg);
+            color: var(--primary-text);
+            padding: 12px 16px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            z-index: 1001;
+            opacity: 0;
+            transition: var(--transition);
+            max-width: 90vw;
+        }
+
+        .toast.active {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            margin-right: 8px;
+        }
+
+        .toast-success .toast-icon {
+            color: var(--success-color);
+        }
+
+        .toast-error .toast-icon {
+            color: var(--danger-color);
+        }
+
+        .toast-info .toast-icon {
+            color: var(--accent-color);
+        }
+
+        /* Upload preview */
+        .upload-preview {
+            margin-top: 8px;
+            padding: 8px;
+            background-color: var(--tertiary-bg);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .upload-item {
+            position: relative;
+            display: inline-block;
+        }
+
+        .upload-preview img, .upload-preview video, .upload-preview audio {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 4px;
+        }
+
+        .upload-preview .file-icon {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--secondary-bg);
+            border-radius: 4px;
+            padding: 8px;
+        }
+
+        .upload-preview .file-icon i {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .upload-preview .file-name {
+            font-size: 12px;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            max-width: 80px;
+        }
+
+        .upload-preview-remove {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--danger-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            padding: 0 16px;
+            color: var(--secondary-text);
+            font-style: italic;
+            font-size: 14px;
+            height: 20px;
+            margin-bottom: 8px;
+        }
+
+        /* Edit message modal */
+        .edit-message-input {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--tertiary-bg);
+            border-radius: 3px;
+            color: var(--primary-text);
+            font-size: 16px;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .edit-message-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        /* Loading indicator */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="login-title">Selamat Datang Kembali!</div>
+                <div class="login-subtitle">Kami sangat senang melihat Anda lagi!</div>
+            </div>
+            <form class="login-form" id="login-form">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="login-email" placeholder="email@contoh.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kata Sandi</label>
+                    <input type="password" class="form-input" id="login-password" placeholder="Masukkan kata sandi Anda" required>
+                </div>
+                <div class="login-buttons">
+                    <button type="submit" class="btn btn-primary" id="login-button">Masuk</button>
+                    <button type="button" class="btn btn-secondary" id="show-register">Daftar</button>
+                </div>
+            </form>
+            <div class="form-footer">
+                <span>Butuh bantuan? </span>
+                <a href="#">Hubungi Support</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div class="login-container" id="register-container" style="display: none;">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="login-title">Buat Akun</div>
+                <div class="login-subtitle">Bergabunglah dengan komunitas kami!</div>
+            </div>
+            <form class="login-form" id="register-form">
+                <div class="form-group">
+                    <label class="form-label">Nama Pengguna</label>
+                    <input type="text" class="form-input" id="register-username" placeholder="NamaPengguna123" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="register-email" placeholder="email@contoh.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kata Sandi</label>
+                    <input type="password" class="form-input" id="register-password" placeholder="Buat kata sandi yang kuat" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Konfirmasi Kata Sandi</label>
+                    <input type="password" class="form-input" id="register-confirm-password" placeholder="Ketik ulang kata sandi Anda" required>
+                </div>
+                <div class="login-buttons">
+                    <button type="submit" class="btn btn-primary" id="register-button">Daftar</button>
+                    <button type="button" class="btn btn-secondary" id="show-login">Masuk</button>
+                </div>
+            </form>
+            <div class="form-footer">
+                <span>Sudah punya akun? </span>
+                <a href="#" id="back-to-login">Masuk di sini</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aplikasi Utama -->
+    <div class="app-container" id="app-container" style="display: none;">
+        <!-- Sidebar server -->
+        <div class="servers-sidebar" id="servers-sidebar">
+            <div class="server-icon active">
+                <i class="fas fa-comments"></i>
+                <div class="notification-badge">3</div>
+            </div>
+            <div class="server-icon">
+                <i class="fas fa-gamepad"></i>
+            </div>
+            <div class="server-icon">
+                <i class="fas fa-code"></i>
+            </div>
+            <div class="server-divider"></div>
+            <div class="server-icon" id="add-server">
+                <i class="fas fa-plus"></i>
+            </div>
+        </div>
+
+        <!-- Sidebar channel -->
+        <div class="channels-sidebar" id="channels-sidebar">
+            <div class="server-header">
+                <div class="user-profile" id="user-profile">
+                    <div class="user-avatar" id="user-avatar">US</div>
+                    <div class="user-info">
+                        <div class="username" id="display-username">User</div>
+                        <div class="user-status" id="user-status">Online</div>
+                    </div>
+                </div>
+                <div class="server-header-actions">
+                    <i class="fas fa-bell header-icon"></i>
+                    <i class="fas fa-cog header-icon" id="settings-btn"></i>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Cari channel...">
+            </div>
+            
+            <div class="channels-list">
+                <div class="channel-category">
+                    <span>Text Channels</span>
+                    <i class="fas fa-plus header-icon" id="add-channel"></i>
+                </div>
+                <div class="channel-item active">
+                    <i class="fas fa-hashtag channel-icon"></i>
+                    <span>general</span>
+                    <div class="notification-dot"></div>
+                </div>
+                <div class="channel-item unread">
+                    <i class="fas fa-hashtag channel-icon"></i>
+                    <span>random</span>
+                    <div class="notification-dot"></div>
+                </div>
+                <div class="channel-item">
+                    <i class="fas fa-hashtag channel-icon"></i>
+                    <span>help</span>
+                    <div class="notification-dot"></div>
+                </div>
+                
+                <div class="channel-category">
+                    <span>Voice Channels</span>
+                    <i class="fas fa-plus header-icon"></i>
+                </div>
+                <div class="channel-item">
+                    <i class="fas fa-volume-up channel-icon"></i>
+                    <span>General Voice</span>
+                </div>
+                <div class="channel-item">
+                    <i class="fas fa-volume-up channel-icon"></i>
+                    <span>Gaming</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Area chat utama -->
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="toggle-channels" id="toggle-channels">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <i class="fas fa-hashtag"></i>
+                <div class="channel-name">general</div>
+                <div class="channel-topic">Tempat untuk diskusi umum</div>
+                <div class="chat-header-actions">
+                    <i class="fas fa-search header-icon" id="search-messages"></i>
+                    <i class="fas fa-inbox header-icon" id="show-inbox"></i>
+                    <i class="fas fa-user-friends header-icon" id="toggle-members"></i>
+                </div>
+            </div>
+            
+            <div class="messages-container" id="messages-container">
+                <!-- Messages will be added here dynamically -->
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator"></div>
+            
+            <div class="input-container">
+                <div id="reply-preview" class="reply-preview" style="display: none;">
+                    <div class="reply-preview-content">
+                        <div class="reply-preview-author" id="reply-preview-author"></div>
+                        <div class="reply-preview-text" id="reply-preview-text"></div>
+                    </div>
+                    <div class="cancel-reply" id="cancel-reply">
+                        <i class="fas fa-times"></i>
+                    </div>
+                </div>
+                <div class="message-input-container">
+                    <i class="fas fa-plus-circle input-action" id="add-attachment"></i>
+                    <input type="file" id="file-input" style="display: none;" multiple>
+                    <div class="input-field" id="message-input" contenteditable="true" placeholder="Message #general"></div>
+                    <div class="input-actions">
+                        <i class="fas fa-gift input-action"></i>
+                        <i class="fas fa-grin input-action" id="emoji-picker-btn"></i>
+                        <i class="fas fa-paper-plane input-action disabled" id="send-message"></i>
+                    </div>
+                </div>
+                <div id="upload-preview" class="upload-preview"></div>
+            </div>
+        </div>
+
+        <!-- Emoji Picker -->
+        <div class="emoji-picker-container" id="emoji-picker-container">
+            <emoji-picker></emoji-picker>
+        </div>
+
+        <!-- Member list -->
+        <div class="members-sidebar" id="members-sidebar">
+            <div class="members-header">
+                <span>Online — 4</span>
+                <i class="fas fa-search header-icon"></i>
+            </div>
+            
+            <div class="member">
+                <div class="member-avatar">
+                    JD
+                    <div class="status-indicator"></div>
+                </div>
+                <div>
+                    <div class="member-name">John Doe</div>
+                    <div class="member-activity">Playing Minecraft</div>
+                </div>
+            </div>
+            
+            <div class="member">
+                <div class="member-avatar">
+                    JS
+                    <div class="status-indicator status-idle"></div>
+                </div>
+                <div>
+                    <div class="member-name">Jane Smith</div>
+                    <div class="member-activity">AFK</div>
+                </div>
+            </div>
+            
+            <div class="member">
+                <div class="member-avatar">
+                    AB
+                    <div class="status-indicator status-dnd"></div>
+                </div>
+                <div>
+                    <div class="member-name">Alex Brown</div>
+                    <div class="member-activity">Do Not Disturb</div>
+                </div>
+            </div>
+            
+            <div class="member">
+                <div class="member-avatar">
+                    SJ
+                    <div class="status-indicator"></div>
+                </div>
+                <div>
+                    <div class="member-name">Sarah Johnson</div>
+                    <div class="member-activity">Typing...</div>
+                </div>
+            </div>
+            
+            <div class="members-header">Offline — 3</div>
+            
+            <div class="member">
+                <div class="member-avatar">
+                    MJ
+                    <div class="status-indicator status-offline"></div>
+                </div>
+                <div class="member-name">Mike Jones</div>
+            </div>
+            
+            <div class="member">
+                <div class="member-avatar">
+                    EW
+                    <div class="status-indicator status-offline"></div>
+                </div>
+                <div class="member-name">Emma Wilson</div>
+            </div>
+            
+            <div class="member">
+                <div class="member-avatar">
+                    TD
+                    <div class="status-indicator status-offline"></div>
+                </div>
+                <div class="member-name">Tom Davis</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk membuat server -->
+    <div class="modal-overlay" id="create-server-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Buat Server</div>
+                <div class="modal-close">&times;</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-input">
+                    <label class="modal-label">Nama Server</label>
+                    <input type="text" class="modal-field" id="server-name" placeholder="Masukkan nama server">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-create-server">Batal</button>
+                <button class="btn btn-primary" id="confirm-create-server">Buat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk membuat channel -->
+    <div class="modal-overlay" id="create-channel-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Buat Channel</div>
+                <div class="modal-close">&times;</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-input">
+                    <label class="modal-label">Nama Channel</label>
+                    <input type="text" class="modal-field" id="channel-name" placeholder="Masukkan nama channel">
+                </div>
+                <div class="modal-input">
+                    <label class="modal-label">Tipe Channel</label>
+                    <select class="modal-field" id="channel-type">
+                        <option value="text">Text Channel</option>
+                        <option value="voice">Voice Channel</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-create-channel">Batal</button>
+                <button class="btn btn-primary" id="confirm-create-channel">Buat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk edit profil -->
+    <div class="modal-overlay" id="edit-profile-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Edit Profil</div>
+                <div class="modal-close">&times;</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-input">
+                    <label class="modal-label">Nama Pengguna</label>
+                    <input type="text" class="modal-field" id="edit-username" placeholder="NamaPengguna123">
+                </div>
+                <div class="modal-input">
+                    <label class="modal-label">Email</label>
+                    <input type="email" class="modal-field" id="edit-email" placeholder="email@contoh.com">
+                </div>
+                <div class="modal-input">
+                    <label class="modal-label">Status</label>
+                    <input type="text" class="modal-field" id="edit-status" placeholder="Sedang online">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-edit-profile">Batal</button>
+                <button class="btn btn-primary" id="save-profile">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk edit pesan -->
+    <div class="modal-overlay" id="edit-message-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Edit Pesan</div>
+                <div class="modal-close">&times;</div>
+            </div>
+            <div class="modal-body">
+                <textarea class="edit-message-input" id="edit-message-input"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-edit-message">Batal</button>
+                <button class="btn btn-primary" id="save-message">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle toast-icon"></i>
+        <span id="toast-message">Pesan berhasil dikirim</span>
+    </div>
+
+    <!-- Theme toggle -->
+    <div class="theme-toggle" id="theme-toggle">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <script type="module">
+        import { Picker } from 'https://cdn.jsdelivr.net/npm/emoji-picker-element@1.12.0/dist/emoji-picker-element.min.js';
+
+        // Simulasi database
+        let messages = [];
+        let users = [];
+        let channels = [
+            { id: 'general', name: 'general', type: 'text', topic: 'Tempat untuk diskusi umum' },
+            { id: 'random', name: 'random', type: 'text', topic: 'Pembicaraan random' },
+            { id: 'help', name: 'help', type: 'text', topic: 'Bantuan dan dukungan' },
+            { id: 'voice1', name: 'General Voice', type: 'voice', topic: 'Voice channel umum' },
+            { id: 'gaming', name: 'Gaming', type: 'voice', topic: 'Untuk gamers' }
+        ];
+        let servers = [
+            { id: '1', name: 'MiniTalk Server', icon: 'fas fa-comments' },
+            { id: '2', name: 'Gaming Server', icon: 'fas fa-gamepad' },
+            { id: '3', name: 'Dev Server', icon: 'fas fa-code' }
+        ];
+        let currentUser = null;
+        let replyingTo = null;
+        let editingMessageId = null;
+        let currentChannel = 'general';
+        let currentServer = '1';
+        let uploadedFiles = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const messagesContainer = document.getElementById('messages-container');
+            const messageInput = document.getElementById('message-input');
+            const sendButton = document.getElementById('send-message');
+            const emojiPickerBtn = document.getElementById('emoji-picker-btn');
+            const emojiPickerContainer = document.getElementById('emoji-picker-container');
+            const addAttachmentBtn = document.getElementById('add-attachment');
+            const fileInput = document.getElementById('file-input');
+            const uploadPreview = document.getElementById('upload-preview');
+            const typingIndicator = document.getElementById('typing-indicator');
+            const toast = document.getElementById('toast');
+            const themeToggle = document.getElementById('theme-toggle');
+            const loginContainer = document.getElementById('login-container');
+            const appContainer = document.getElementById('app-container');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const showRegisterBtn = document.getElementById('show-register');
+            const showLoginBtn = document.getElementById('show-login');
+            const backToLoginBtn = document.getElementById('back-to-login');
+            const registerContainer = document.getElementById('register-container');
+            const userProfileBtn = document.getElementById('user-profile');
+            const settingsBtn = document.getElementById('settings-btn');
+            const editProfileModal = document.getElementById('edit-profile-modal');
+            const saveProfileBtn = document.getElementById('save-profile');
+            const cancelReplyBtn = document.getElementById('cancel-reply');
+            const replyPreview = document.getElementById('reply-preview');
+            const editMessageModal = document.getElementById('edit-message-modal');
+            const saveMessageBtn = document.getElementById('save-message');
+            const addServerBtn = document.getElementById('add-server');
+            const addChannelBtn = document.getElementById('add-channel');
+            const createServerModal = document.getElementById('create-server-modal');
+            const confirmCreateServerBtn = document.getElementById('confirm-create-server');
+            const cancelCreateServerBtn = document.getElementById('cancel-create-server');
+            const createChannelModal = document.getElementById('create-channel-modal');
+            const confirmCreateChannelBtn = document.getElementById('confirm-create-channel');
+            const cancelCreateChannelBtn = document.getElementById('cancel-create-channel');
+            
+            // Toggle buttons for mobile
+            const toggleServersBtn = document.getElementById('toggle-servers');
+            const toggleChannelsBtn = document.getElementById('toggle-channels');
+            const toggleMembersBtn = document.getElementById('toggle-members');
+            const serversSidebar = document.getElementById('servers-sidebar');
+            const channelsSidebar = document.getElementById('channels-sidebar');
+            const membersSidebar = document.getElementById('members-sidebar');
+            
+            // Modal close buttons
+            const modalCloseBtns = document.querySelectorAll('.modal-close');
+            const cancelEditProfileBtn = document.getElementById('cancel-edit-profile');
+            const cancelEditMessageBtn = document.getElementById('cancel-edit-message');
+            
+            // Sample messages data
+            const sampleMessages = [
+                {
+                    id: '1',
+                    username: 'John Doe',
+                    avatar: 'JD',
+                    timestamp: 'Today at 12:30 PM',
+                    content: 'Hey everyone! Welcome to our new MiniTalk server! 🎉',
+                    reactions: [
+                        { emoji: '👍', count: 3, active: false },
+                        { emoji: '🎉', count: 5, active: false }
+                    ],
+                    userId: 'user1',
+                    channel: 'general'
+                },
+                {
+                    id: '2',
+                    username: 'Jane Smith',
+                    avatar: 'JS',
+                    timestamp: 'Today at 12:32 PM',
+                    content: 'This looks amazing! Great job with the UI! 👏',
+                    reactions: [
+                        { emoji: '❤️', count: 2, active: false }
+                    ],
+                    userId: 'user2',
+                    channel: 'general'
+                },
+                {
+                    id: '3',
+                    username: 'Alex Brown',
+                    avatar: 'AB',
+                    timestamp: 'Today at 12:35 PM',
+                    content: 'Can someone help me with the new API integration? I\'m getting a 404 error when trying to fetch user data.',
+                    reactions: [],
+                    userId: 'user3',
+                    channel: 'general'
+                },
+                {
+                    id: '4',
+                    username: 'Sarah Johnson',
+                    avatar: 'SJ',
+                    timestamp: 'Today at 12:40 PM',
+                    content: 'I think I had the same issue last week. Make sure you\'re using the correct endpoint: `/api/v2/users` instead of `/api/v1/users`.',
+                    reactions: [
+                        { emoji: '👍', count: 1, active: false },
+                        { emoji: '👀', count: 1, active: false }
+                    ],
+                    userId: 'user4',
+                    channel: 'general'
+                }
+            ];
+            
+            // Sample users data
+            const sampleUsers = [
+                {
+                    id: 'user1',
+                    username: 'John Doe',
+                    email: 'john@example.com',
+                    avatar: 'JD',
+                    status: 'Online'
+                },
+                {
+                    id: 'user2',
+                    username: 'Jane Smith',
+                    email: 'jane@example.com',
+                    avatar: 'JS',
+                    status: 'Idle'
+                },
+                {
+                    id: 'user3',
+                    username: 'Alex Brown',
+                    email: 'alex@example.com',
+                    avatar: 'AB',
+                    status: 'Do Not Disturb'
+                },
+                {
+                    id: 'user4',
+                    username: 'Sarah Johnson',
+                    email: 'sarah@example.com',
+                    avatar: 'SJ',
+                    status: 'Online'
+                }
+            ];
+
+            // Initialize the app
+            function init() {
+                // Load sample data
+                messages = [...sampleMessages];
+                users = [...sampleUsers];
+                
+                // Check if user is logged in
+                const savedUser = localStorage.getItem('minitalk_user');
+                if (savedUser) {
+                    try {
+                        currentUser = JSON.parse(savedUser);
+                        showApp();
+                    } catch (e) {
+                        console.error('Error parsing saved user:', e);
+                        showLogin();
+                    }
+                } else {
+                    showLogin();
+                }
+                
+                // Set up event listeners
+                setupEventListeners();
+                
+                // Initialize emoji picker
+                initEmojiPicker();
+            }
+            
+            // Initialize emoji picker
+            function initEmojiPicker() {
+                const picker = new Picker({
+                    onEmojiSelect: (emoji) => {
+                        insertEmoji(emoji.unicode);
+                        emojiPickerContainer.classList.remove('active');
+                    }
+                });
+                
+                emojiPickerContainer.appendChild(picker);
+                
+                // Close emoji picker when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!emojiPickerContainer.contains(e.target) && e.target !== emojiPickerBtn) {
+                        emojiPickerContainer.classList.remove('active');
+                    }
+                });
+            }
+            
+            // Insert emoji into message input
+            function insertEmoji(emoji) {
+                const selection = window.getSelection();
+                if (selection.rangeCount > 0) {
+                    const range = selection.getRangeAt(0);
+                    range.deleteContents();
+                    range.insertNode(document.createTextNode(emoji));
+                    
+                    // Move cursor to after the inserted emoji
+                    range.setStartAfter(range.endContainer);
+                    range.setEndAfter(range.endContainer);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    
+                    // Trigger input event to update send button state
+                    messageInput.dispatchEvent(new Event('input'));
+                } else {
+                    // Fallback if no selection
+                    messageInput.textContent += emoji;
+                }
+                
+                messageInput.focus();
+            }
+            
+            // Show login screen
+            function showLogin() {
+                loginContainer.style.display = 'flex';
+                registerContainer.style.display = 'none';
+                appContainer.style.display = 'none';
+            }
+            
+            // Show register screen
+            function showRegister() {
+                loginContainer.style.display = 'none';
+                registerContainer.style.display = 'flex';
+                appContainer.style.display = 'none';
+            }
+            
+            // Show app screen
+            function showApp() {
+                loginContainer.style.display = 'none';
+                registerContainer.style.display = 'none';
+                appContainer.style.display = 'flex';
+                
+                // Update user profile
+                updateUserProfile();
+                
+                // Load messages for current channel
+                loadMessages();
+            }
+            
+            // Update user profile in UI
+            function updateUserProfile() {
+                if (currentUser) {
+                    document.getElementById('display-username').textContent = currentUser.username;
+                    document.getElementById('user-avatar').textContent = currentUser.avatar;
+                    document.getElementById('user-status').textContent = currentUser.status || 'Online';
+                }
+            }
+            
+            // Set up all event listeners
+            function setupEventListeners() {
+                // Auth event listeners
+                loginForm.addEventListener('submit', handleLogin);
+                registerForm.addEventListener('submit', handleRegister);
+                showRegisterBtn.addEventListener('click', showRegister);
+                showLoginBtn.addEventListener('click', showLogin);
+                backToLoginBtn.addEventListener('click', showLogin);
+                
+                // Profile event listeners
+                userProfileBtn.addEventListener('click', showEditProfileModal);
+                settingsBtn.addEventListener('click', showEditProfileModal);
+                saveProfileBtn.addEventListener('click', saveProfile);
+                cancelEditProfileBtn.addEventListener('click', closeModals);
+                
+                // Message input handling
+                messageInput.addEventListener('input', handleInputChange);
+                messageInput.addEventListener('keydown', handleInputKeydown);
+                sendButton.addEventListener('click', sendMessage);
+                
+                // Reply functionality
+                cancelReplyBtn.addEventListener('click', cancelReply);
+                
+                // Emoji picker
+                emojiPickerBtn.addEventListener('click', toggleEmojiPicker);
+                
+                // Attachment handling
+                addAttachmentBtn.addEventListener('click', triggerFileUpload);
+                fileInput.addEventListener('change', handleFileUpload);
+                
+                // Theme toggle
+                themeToggle.addEventListener('click', toggleTheme);
+                
+                // Mobile sidebar toggles
+                if (toggleChannelsBtn) {
+                    toggleChannelsBtn.addEventListener('click', () => toggleSidebar('channels'));
+                }
+                
+                if (toggleMembersBtn) {
+                    toggleMembersBtn.addEventListener('click', () => toggleSidebar('members'));
+                }
+                
+                // Modal handling
+                addServerBtn.addEventListener('click', () => showModal('create-server'));
+                addChannelBtn.addEventListener('click', () => showModal('create-channel'));
+                
+                confirmCreateServerBtn.addEventListener('click', createServer);
+                cancelCreateServerBtn.addEventListener('click', closeModals);
+                
+                confirmCreateChannelBtn.addEventListener('click', createChannel);
+                cancelCreateChannelBtn.addEventListener('click', closeModals);
+                
+                modalCloseBtns.forEach(btn => {
+                    btn.addEventListener('click', closeModals);
+                });
+                
+                // Close modal when clicking outside
+                window.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('modal-overlay')) {
+                        closeModals();
+                    }
+                });
+                
+                // Edit message handling
+                saveMessageBtn.addEventListener('click', saveEditedMessage);
+                cancelEditMessageBtn.addEventListener('click', closeModals);
+                
+                // Channel item click handling
+                document.querySelectorAll('.channel-item').forEach(item => {
+                    item.addEventListener('click', handleChannelChange);
+                });
+                
+                // Server item click handling
+                document.querySelectorAll('.server-icon').forEach(icon => {
+                    icon.addEventListener('click', handleServerChange);
+                });
+            }
+            
+            // Handle login
+            function handleLogin(e) {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                const loginButton = document.getElementById('login-button');
+                
+                // Show loading state
+                loginButton.innerHTML = '<div class="loading"></div>';
+                loginButton.disabled = true;
+                
+                // Simulate login (in a real app, this would be Firebase Auth)
+                setTimeout(() => {
+                    if (email && password) {
+                        // Check if user exists in sample data
+                        const user = sampleUsers.find(u => u.email === email);
+                        if (user) {
+                            currentUser = user;
+                            localStorage.setItem('minitalk_user', JSON.stringify(currentUser));
+                            showApp();
+                            showToast('Berhasil masuk!', 'success');
+                        } else {
+                            showToast('Email atau kata sandi salah', 'error');
+                        }
+                    } else {
+                        showToast('Harap isi semua bidang', 'error');
+                    }
+                    
+                    // Reset button
+                    loginButton.innerHTML = 'Masuk';
+                    loginButton.disabled = false;
+                }, 1000);
+            }
+            
+            // Handle register
+            function handleRegister(e) {
+                e.preventDefault();
+                const username = document.getElementById('register-username').value;
+                const email = document.getElementById('register-email').value;
+                const password = document.getElementById('register-password').value;
+                const confirmPassword = document.getElementById('register-confirm-password').value;
+                const registerButton = document.getElementById('register-button');
+                
+                // Show loading state
+                registerButton.innerHTML = '<div class="loading"></div>';
+                registerButton.disabled = true;
+                
+                setTimeout(() => {
+                    if (password !== confirmPassword) {
+                        showToast('Kata sandi tidak cocok', 'error');
+                        registerButton.innerHTML = 'Daftar';
+                        registerButton.disabled = false;
+                        return;
+                    }
+                    
+                    if (username && email && password) {
+                        // Create new user
+                        const newUser = {
+                            id: 'user' + (users.length + 1),
+                            username: username,
+                            email: email,
+                            avatar: username.substring(0, 2).toUpperCase(),
+                            status: 'Online'
+                        };
+                        
+                        currentUser = newUser;
+                        users.push(newUser);
+                        localStorage.setItem('minitalk_user', JSON.stringify(currentUser));
+                        showApp();
+                        showToast('Akun berhasil dibuat!', 'success');
+                    } else {
+                        showToast('Harap isi semua bidang', 'error');
+                    }
+                    
+                    // Reset button
+                    registerButton.innerHTML = 'Daftar';
+                    registerButton.disabled = false;
+                }, 1000);
+            }
+            
+            // Show edit profile modal
+            function showEditProfileModal() {
+                if (currentUser) {
+                    document.getElementById('edit-username').value = currentUser.username;
+                    document.getElementById('edit-email').value = currentUser.email;
+                    document.getElementById('edit-status').value = currentUser.status || 'Online';
+                    showModal('edit-profile');
+                }
+            }
+            
+            // Save profile changes
+            function saveProfile() {
+                const username = document.getElementById('edit-username').value;
+                const email = document.getElementById('edit-email').value;
+                const status = document.getElementById('edit-status').value;
+                
+                if (username && email) {
+                    currentUser.username = username;
+                    currentUser.email = email;
+                    currentUser.status = status;
+                    currentUser.avatar = username.substring(0, 2).toUpperCase();
+                    
+                    // Update in users array
+                    const userIndex = users.findIndex(u => u.id === currentUser.id);
+                    if (userIndex !== -1) {
+                        users[userIndex] = currentUser;
+                    }
+                    
+                    localStorage.setItem('minitalk_user', JSON.stringify(currentUser));
+                    updateUserProfile();
+                    closeModals();
+                    showToast('Profil berhasil diperbarui!', 'success');
+                } else {
+                    showToast('Harap isi semua bidang', 'error');
+                }
+            }
+            
+            // Logout function
+            function logout() {
+                if (confirm('Apakah Anda yakin ingin keluar?')) {
+                    currentUser = null;
+                    localStorage.removeItem('minitalk_user');
+                    showLogin();
+                    showToast('Anda telah keluar', 'info');
+                }
+            }
+            
+            // Load messages for current channel
+            function loadMessages() {
+                messagesContainer.innerHTML = '';
+                
+                // Filter messages for current channel
+                const channelMessages = messages.filter(message => message.channel === currentChannel);
+                
+                if (channelMessages.length === 0) {
+                    // Add welcome message if no messages
+                    const welcomeMessage = {
+                        id: 'welcome',
+                        username: 'System',
+                        avatar: 'MT',
+                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        content: `Welcome to #${currentChannel}! Start the conversation.`,
+                        reactions: [],
+                        userId: 'system',
+                        channel: currentChannel
+                    };
+                    channelMessages.push(welcomeMessage);
+                }
+                
+                channelMessages.forEach(message => {
+                    addMessageToUI(message);
+                });
+            }
+            
+            // Handle input change
+            function handleInputChange() {
+                if (messageInput.textContent.trim() !== '' || uploadedFiles.length > 0) {
+                    sendButton.classList.remove('disabled');
+                    // Simulate typing
+                    simulateTyping();
+                } else {
+                    sendButton.classList.add('disabled');
+                }
+            }
+            
+            // Handle input keydown
+            function handleInputKeydown(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            }
+            
+            // Send message
+            function sendMessage() {
+                const content = messageInput.textContent.trim();
+                if (content === '' && uploadedFiles.length === 0) return;
+                
+                const newMessage = {
+                    id: Date.now().toString(),
+                    username: currentUser.username,
+                    avatar: currentUser.avatar,
+                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    content: content,
+                    reactions: [],
+                    userId: currentUser.id,
+                    channel: currentChannel,
+                    replyTo: replyingTo ? replyingTo.id : null,
+                    attachments: [...uploadedFiles]
+                };
+                
+                // Add to messages array
+                messages.push(newMessage);
+                
+                // Add to UI
+                addMessageToUI(newMessage);
+                
+                // Clear input and files
+                messageInput.textContent = '';
+                uploadedFiles = [];
+                uploadPreview.innerHTML = '';
+                sendButton.classList.add('disabled');
+                
+                // Clear reply if any
+                cancelReply();
+                
+                // Show toast notification
+                showToast('Pesan terkirim!', 'success');
+                
+                // Simulate a reply after a short delay
+                setTimeout(() => {
+                    const replies = [
+                        { 
+                            username: 'John Doe', 
+                            avatar: 'JD', 
+                            content: 'Thanks for sharing!',
+                            userId: 'user1'
+                        },
+                        { 
+                            username: 'Jane Smith', 
+                            avatar: 'JS', 
+                            content: 'Interesting thought!',
+                            userId: 'user2'
+                        },
+                        { 
+                            username: 'Alex Brown', 
+                            avatar: 'AB', 
+                            content: 'I agree with that.',
+                            userId: 'user3'
+                        },
+                        { 
+                            username: 'Sarah Johnson', 
+                            avatar: 'SJ', 
+                            content: 'Could you explain more about this?',
+                            userId: 'user4'
+                        }
+                    ];
+                    
+                    const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                    randomReply.id = Date.now().toString();
+                    randomReply.timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    randomReply.reactions = [];
+                    randomReply.channel = currentChannel;
+                    
+                    // Add to messages array
+                    messages.push(randomReply);
+                    
+                    // Add to UI
+                    addMessageToUI(randomReply);
+                }, 1000 + Math.random() * 2000);
+            }
+            
+            // Function to add a message to the UI
+            function addMessageToUI(messageData) {
+                const messageElement = document.createElement('div');
+                messageElement.className = 'message';
+                messageElement.dataset.id = messageData.id;
+                
+                let reactionsHtml = '';
+                if (messageData.reactions && messageData.reactions.length > 0) {
+                    reactionsHtml = `<div class="reactions">`;
+                    messageData.reactions.forEach(reaction => {
+                        reactionsHtml += `<div class="reaction ${reaction.active ? 'active' : ''}">${reaction.emoji} ${reaction.count}</div>`;
+                    });
+                    reactionsHtml += `</div>`;
+                }
+                
+                // Check for mentions
+                let content = messageData.content;
+                const mentionRegex = /@(\w+)/g;
+                content = content.replace(mentionRegex, '<span class="mention">@$1</span>');
+                
+                // Check for links
+                const urlRegex = /(https?:\/\/[^\s]+)/g;
+                content = content.replace(urlRegex, '<a href="$1" target="_blank">$1</a>');
+                
+                // Add reply content if exists
+                let replyHtml = '';
+                if (messageData.replyTo) {
+                    const repliedMessage = messages.find(m => m.id === messageData.replyTo);
+                    if (repliedMessage) {
+                        replyHtml = `
+                            <div class="reply-container">
+                                <div class="reply-author">${repliedMessage.username}</div>
+                                <div class="reply-content">${repliedMessage.content}</div>
+                            </div>
+                        `;
+                    }
+                }
+                
+                // Add attachments if exists
+                let attachmentsHtml = '';
+                if (messageData.attachments && messageData.attachments.length > 0) {
+                    attachmentsHtml = `<div class="upload-preview">`;
+                    messageData.attachments.forEach(file => {
+                        if (file.type.startsWith('image/')) {
+                            attachmentsHtml += `
+                                <div class="upload-item">
+                                    <img src="${file.url}" alt="${file.name}">
+                                    ${messageData.userId === currentUser.id ? `
+                                        <div class="upload-preview-remove" data-file="${file.name}">
+                                            <i class="fas fa-times"></i>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        } else if (file.type.startsWith('video/')) {
+                            attachmentsHtml += `
+                                <div class="upload-item">
+                                    <video controls>
+                                        <source src="${file.url}" type="${file.type}">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                    ${messageData.userId === currentUser.id ? `
+                                        <div class="upload-preview-remove" data-file="${file.name}">
+                                            <i class="fas fa-times"></i>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        } else if (file.type.startsWith('audio/')) {
+                            attachmentsHtml += `
+                                <div class="upload-item">
+                                    <audio controls>
+                                        <source src="${file.url}" type="${file.type}">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                    ${messageData.userId === currentUser.id ? `
+                                        <div class="upload-preview-remove" data-file="${file.name}">
+                                            <i class="fas fa-times"></i>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        } else {
+                            attachmentsHtml += `
+                                <div class="upload-item">
+                                    <div class="file-icon">
+                                        <i class="fas fa-file"></i>
+                                        <div class="file-name">${file.name}</div>
+                                    </div>
+                                    ${messageData.userId === currentUser.id ? `
+                                        <div class="upload-preview-remove" data-file="${file.name}">
+                                            <i class="fas fa-times"></i>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }
+                    });
+                    attachmentsHtml += `</div>`;
+                }
+                
+                // Check if message is from current user
+                const isCurrentUser = currentUser && messageData.userId === currentUser.id;
+                
+                messageElement.innerHTML = `
+                    <div class="avatar">${messageData.avatar}</div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="username">${messageData.username}</span>
+                            <span class="timestamp">${messageData.timestamp}</span>
+                        </div>
+                        ${replyHtml}
+                        <div class="message-text">${content}</div>
+                        ${attachmentsHtml}
+                        ${reactionsHtml}
+                    </div>
+                    <div class="message-actions">
+                        <div class="message-action" data-action="reply"><i class="fas fa-reply"></i></div>
+                        ${isCurrentUser ? `
+                            <div class="message-action" data-action="edit"><i class="fas fa-edit"></i></div>
+                            <div class="message-action" data-action="delete"><i class="fas fa-trash"></i></div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                // Add event listeners to message actions
+                const messageActions = messageElement.querySelectorAll('.message-action');
+                messageActions.forEach(action => {
+                    action.addEventListener('click', () => {
+                        const actionType = action.dataset.action;
+                        if (actionType === 'reply') {
+                            replyToMessage(messageData);
+                        } else if (actionType === 'edit') {
+                            editMessage(messageData);
+                        } else if (actionType === 'delete') {
+                            deleteMessage(messageData);
+                        }
+                    });
+                });
+                
+                // Add event listeners to remove buttons in attachments
+                if (isCurrentUser) {
+                    const removeButtons = messageElement.querySelectorAll('.upload-preview-remove');
+                    removeButtons.forEach(button => {
+                        button.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const fileName = button.dataset.file;
+                            removeAttachment(messageData, fileName);
+                        });
+                    });
+                }
+                
+                messagesContainer.appendChild(messageElement);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+            
+            // Reply to a message
+            function replyToMessage(message) {
+                replyingTo = message;
+                replyPreview.style.display = 'flex';
+                document.getElementById('reply-preview-author').textContent = message.username;
+                document.getElementById('reply-preview-text').textContent = message.content.length > 50 
+                    ? message.content.substring(0, 50) + '...' 
+                    : message.content;
+                messageInput.focus();
+            }
+            
+            // Cancel reply
+            function cancelReply() {
+                replyingTo = null;
+                replyPreview.style.display = 'none';
+            }
+            
+            // Edit a message
+            function editMessage(message) {
+                editingMessageId = message.id;
+                document.getElementById('edit-message-input').value = message.content;
+                showModal('edit-message');
+            }
+            
+            // Save edited message
+            function saveEditedMessage() {
+                const newContent = document.getElementById('edit-message-input').value;
+                if (newContent.trim() === '') {
+                    showToast('Pesan tidak boleh kosong', 'error');
+                    return;
+                }
+                
+                // Find message in array and update
+                const messageIndex = messages.findIndex(m => m.id === editingMessageId);
+                if (messageIndex !== -1) {
+                    messages[messageIndex].content = newContent;
+                    messages[messageIndex].edited = true;
+                    
+                    // Update UI
+                    const messageElement = document.querySelector(`.message[data-id="${editingMessageId}"]`);
+                    if (messageElement) {
+                        const messageText = messageElement.querySelector('.message-text');
+                        if (messageText) {
+                            // Check for mentions and links
+                            let content = newContent;
+                            const mentionRegex = /@(\w+)/g;
+                            content = content.replace(mentionRegex, '<span class="mention">@$1</span>');
+                            
+                            const urlRegex = /(https?:\/\/[^\s]+)/g;
+                            content = content.replace(urlRegex, '<a href="$1" target="_blank">$1</a>');
+                            
+                            messageText.innerHTML = content + ' <span style="color: var(--secondary-text); font-size: 12px;">(diedit)</span>';
+                        }
+                    }
+                    
+                    closeModals();
+                    showToast('Pesan berhasil diedit', 'success');
+                }
+                
+                editingMessageId = null;
+            }
+            
+            // Delete a message
+            function deleteMessage(message) {
+                if (confirm('Apakah Anda yakin ingin menghapus pesan ini?')) {
+                    // Remove from array
+                    messages = messages.filter(m => m.id !== message.id);
+                    
+                    // Remove from UI
+                    const messageElement = document.querySelector(`.message[data-id="${message.id}"]`);
+                    if (messageElement) {
+                        messageElement.remove();
+                    }
+                    
+                    showToast('Pesan berhasil dihapus', 'success');
+                }
+            }
+            
+            // Remove attachment from message
+            function removeAttachment(message, fileName) {
+                const messageIndex = messages.findIndex(m => m.id === message.id);
+                if (messageIndex !== -1) {
+                    messages[messageIndex].attachments = messages[messageIndex].attachments.filter(
+                        file => file.name !== fileName
+                    );
+                    
+                    // Reload messages
+                    loadMessages();
+                    showToast('Lampiran berhasil dihapus', 'success');
+                }
+            }
+            
+            // Toggle emoji picker
+            function toggleEmojiPicker() {
+                emojiPickerContainer.classList.toggle('active');
+            }
+            
+            // Trigger file upload
+            function triggerFileUpload() {
+                fileInput.click();
+            }
+            
+            // Handle file upload
+            function handleFileUpload(e) {
+                const files = e.target.files;
+                if (!files || files.length === 0) return;
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const fileUrl = URL.createObjectURL(file);
+                    
+                    uploadedFiles.push({
+                        name: file.name,
+                        type: file.type,
+                        url: fileUrl
+                    });
+                    
+                    // Add to preview
+                    const uploadItem = document.createElement('div');
+                    uploadItem.className = 'upload-item';
+                    
+                    if (file.type.startsWith('image/')) {
+                        uploadItem.innerHTML = `
+                            <img src="${fileUrl}" alt="${file.name}">
+                            <div class="upload-preview-remove" data-file="${file.name}">
+                                <i class="fas fa-times"></i>
+                            </div>
+                        `;
+                    } else if (file.type.startsWith('video/')) {
+                        uploadItem.innerHTML = `
+                            <video controls>
+                                <source src="${fileUrl}" type="${file.type}">
+                                Your browser does not support the video tag.
+                            </video>
+                            <div class="upload-preview-remove" data-file="${file.name}">
+                                <i class="fas fa-times"></i>
+                            </div>
+                        `;
+                    } else if (file.type.startsWith('audio/')) {
+                        uploadItem.innerHTML = `
+                            <audio controls>
+                                <source src="${fileUrl}" type="${file.type}">
+                                Your browser does not support the audio element.
+                            </audio>
+                            <div class="upload-preview-remove" data-file="${file.name}">
+                                <i class="fas fa-times"></i>
+                            </div>
+                        `;
+                    } else {
+                        uploadItem.innerHTML = `
+                            <div class="file-icon">
+                                <i class="fas fa-file"></i>
+                                <div class="file-name">${file.name}</div>
+                            </div>
+                            <div class="upload-preview-remove" data-file="${file.name}">
+                                <i class="fas fa-times"></i>
+                            </div>
+                        `;
+                    }
+                    
+                    uploadPreview.appendChild(uploadItem);
+                    
+                    // Add event listener to remove button
+                    const removeButton = uploadItem.querySelector('.upload-preview-remove');
+                    removeButton.addEventListener('click', () => {
+                        uploadedFiles = uploadedFiles.filter(f => f.name !== file.name);
+                        uploadItem.remove();
+                        handleInputChange();
+                    });
+                }
+                
+                // Reset file input
+                fileInput.value = '';
+                
+                // Update send button state
+                handleInputChange();
+            }
+            
+            // Create new server
+            function createServer() {
+                const serverName = document.getElementById('server-name').value;
+                if (!serverName) {
+                    showToast('Nama server tidak boleh kosong', 'error');
+                    return;
+                }
+                
+                const newServer = {
+                    id: 'server' + (servers.length + 1),
+                    name: serverName,
+                    icon: 'fas fa-hashtag'
+                };
+                
+                servers.push(newServer);
+                
+                // Add to UI
+                const serverIcon = document.createElement('div');
+                serverIcon.className = 'server-icon';
+                serverIcon.innerHTML = `<i class="${newServer.icon}"></i>`;
+                serverIcon.addEventListener('click', handleServerChange);
+                
+                serversSidebar.insertBefore(serverIcon, addServerBtn);
+                
+                closeModals();
+                showToast(`Server "${serverName}" berhasil dibuat`, 'success');
+                
+                // Clear input
+                document.getElementById('server-name').value = '';
+            }
+            
+            // Create new channel
+            function createChannel() {
+                const channelName = document.getElementById('channel-name').value;
+                const channelType = document.getElementById('channel-type').value;
+                
+                if (!channelName) {
+                    showToast('Nama channel tidak boleh kosong', 'error');
+                    return;
+                }
+                
+                const newChannel = {
+                    id: channelName.toLowerCase(),
+                    name: channelName,
+                    type: channelType,
+                    topic: 'Channel baru'
+                };
+                
+                channels.push(newChannel);
+                
+                // Add to UI
+                const channelItem = document.createElement('div');
+                channelItem.className = 'channel-item';
+                channelItem.innerHTML = `
+                    <i class="fas fa-${channelType === 'text' ? 'hashtag' : 'volume-up'} channel-icon"></i>
+                    <span>${channelName}</span>
+                    <div class="notification-dot"></div>
+                `;
+                channelItem.addEventListener('click', handleChannelChange);
+                
+                // Find the correct category to add the channel
+                const category = document.querySelector(`.channel-category span:contains("${channelType === 'text' ? 'Text' : 'Voice'} Channels")`).closest('.channel-category');
+                category.parentNode.insertBefore(channelItem, category.nextElementSibling);
+                
+                closeModals();
+                showToast(`Channel "${channelName}" berhasil dibuat`, 'success');
+                
+                // Clear input
+                document.getElementById('channel-name').value = '';
+            }
+            
+            // Handle channel change
+            function handleChannelChange(e) {
+                // Remove active class from all channels
+                document.querySelectorAll('.channel-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Add active class to clicked channel
+                this.classList.add('active');
+                
+                // Update current channel
+                const channelName = this.querySelector('span').textContent;
+                currentChannel = channelName.toLowerCase();
+                
+                // Update UI
+                document.querySelector('.channel-name').textContent = channelName;
+                document.querySelector('.input-field').setAttribute('placeholder', `Message #${channelName}`);
+                
+                // Find channel topic
+                const channel = channels.find(c => c.id === currentChannel);
+                if (channel) {
+                    document.querySelector('.channel-topic').textContent = channel.topic;
+                }
+                
+                // Load messages for the channel
+                loadMessages();
+            }
+            
+            // Handle server change
+            function handleServerChange(e) {
+                // Don't do anything if add server button is clicked
+                if (this.id === 'add-server') return;
+                
+                // Remove active class from all servers
+                document.querySelectorAll('.server-icon').forEach(icon => {
+                    icon.classList.remove('active');
+                });
+                
+                // Add active class to clicked server
+                this.classList.add('active');
+                
+                // Update current server
+                const serverId = this.querySelector('i').className.split(' ')[1];
+                const server = servers.find(s => s.icon === serverId);
+                if (server) {
+                    currentServer = server.id;
+                    document.querySelector('.server-header span').textContent = server.name;
+                }
+                
+                // Load channels for the server (in a real app, this would filter channels by server)
+                loadMessages();
+            }
+            
+            // Simulate typing
+            function simulateTyping() {
+                typingIndicator.textContent = 'Sarah Johnson is typing...';
+                
+                // Clear typing indicator after 3 seconds
+                setTimeout(() => {
+                    typingIndicator.textContent = '';
+                }, 3000);
+            }
+            
+            // Show toast notification
+            function showToast(message, type = 'info') {
+                const toastMessage = document.getElementById('toast-message');
+                const toastIcon = toast.querySelector('.toast-icon');
+                
+                toast.className = 'toast';
+                toast.classList.add(`toast-${type}`);
+                
+                toastMessage.textContent = message;
+                
+                // Set icon based on type
+                if (type === 'success') {
+                    toastIcon.className = 'fas fa-check-circle toast-icon';
+                } else if (type === 'error') {
+                    toastIcon.className = 'fas fa-exclamation-circle toast-icon';
+                } else {
+                    toastIcon.className = 'fas fa-info-circle toast-icon';
+                }
+                
+                toast.classList.add('active');
+                
+                setTimeout(() => {
+                    toast.classList.remove('active');
+                }, 3000);
+            }
+            
+            // Toggle theme
+            function toggleTheme() {
+                document.body.classList.toggle('light-theme');
+                
+                const icon = themeToggle.querySelector('i');
+                if (document.body.classList.contains('light-theme')) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                    showToast('Tema terang diaktifkan', 'info');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                    showToast('Tema gelap diaktifkan', 'info');
+                }
+            }
+            
+            // Toggle sidebar
+            function toggleSidebar(sidebar) {
+                if (sidebar === 'channels') {
+                    channelsSidebar.classList.toggle('active');
+                } else if (sidebar === 'members') {
+                    membersSidebar.classList.toggle('active');
+                }
+            }
+            
+            // Show modal
+            function showModal(modalType) {
+                if (modalType === 'create-server') {
+                    createServerModal.classList.add('active');
+                } else if (modalType === 'create-channel') {
+                    createChannelModal.classList.add('active');
+                } else if (modalType === 'edit-profile') {
+                    editProfileModal.classList.add('active');
+                } else if (modalType === 'edit-message') {
+                    editMessageModal.classList.add('active');
+                }
+            }
+            
+            // Close modals
+            function closeModals() {
+                document.querySelectorAll('.modal-overlay').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+            
+            // Add logout functionality to the user profile
+            userProfileBtn.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                logout();
+            });
+            
+            // Initialize the app
+            init();
+        });
+    </script>
+</body>
+</html>
